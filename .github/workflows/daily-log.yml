@@ -1,0 +1,31 @@
+name: Daily Dev Log Update
+
+on:
+  schedule:
+    - cron: '25 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-log:
+    name: Append Daily Dev Log Entry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Append entry and commit
+        run: |
+          TODAY=$(date -u +%Y-%m-%d)
+          if grep -q "| ${TODAY} |" DEVLOG.md; then
+            echo "Entry for ${TODAY} already exists."
+            exit 0
+          fi
+          printf '| %s | Active | Daily cloud & API engineering check |\n' "$TODAY" >> DEVLOG.md
+          git config user.name "qbaoiser-create"
+          git config user.email "qbaoiser-create@users.noreply.github.com"
+          git add DEVLOG.md
+          git commit -m "docs: update dev log for ${TODAY}"
+          git push
